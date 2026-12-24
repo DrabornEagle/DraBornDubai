@@ -64,7 +64,7 @@ Dubai Marina’da ev mi arıyorsun? Abu Dhabi’de bir etkinlik mi düzenliyorsu
 | Veri | [Supabase, erişim kuralları ve testleri](backend/) |
 | Web yayını | [DrabornEagle_Web / DraBornDubai](https://github.com/DrabornEagle/DrabornEagle_Web/tree/main/DraBornDubai) |
 
-[Kurulum ve test](docs/DEVELOPMENT.md) · [Sürüm notları](releases/NOTES.md) · [APK sağlama toplamı](releases/SHA256SUMS) · [Atıflar ve lisanslar](web/NOTICE.txt)
+[Kurulum ve test](docs/DEVELOPMENT.md) · [Sürüm notları](releases/NOTES.md) · [APK sağlama toplamı](releases/SHA256SUMS) ·
 
 Android APK arayüzü ve görselleri paketten açar. İlanlara erişmek, hesap işlemleri ve sohbet için internet gerekir. iOS sürümü bu dağıtıma dahil değildir.
 
