@@ -1,0 +1,39 @@
+name: Publish signed Android release
+on:
+  push:
+    branches: [main]
+    paths: ['releases/*.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify package, certificate and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd releases
+          sha256sum -c SHA256SUMS
+          apk="$(ls DraBornDubai-v*.apk | sort -V | tail -1)"
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/verified
+          grep -Fq 'Signer #1 certificate SHA-256 digest: e39924e2890c4b4d0f76fd77eac4c5b1ebdf77453ec14da9f9a75ca6bced1ab9' /tmp/verified
+          "$tools/aapt" dump badging "$apk" > /tmp/badge
+          grep -Fq "package: name='com.draborneagle.draborndubai'" /tmp/badge
+          tag="${apk#DraBornDubai-}"
+          tag="${tag%.apk}"
+          [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          grep -Fq "versionName='${tag#v}'" /tmp/badge
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "releases/$APK" releases/SHA256SUMS --target "$GITHUB_SHA" --title "DraBornDubai $TAG · Android" --notes-file releases/NOTES.md --latest
