@@ -1,0 +1,49 @@
+name: Android • DraBornDubai
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'web/**', 'src/**', 'scripts/**', 'package*.json', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    name: Android APK · API 36
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test and package the shared interface
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+      - name: Install Android platform
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Assemble
+        run: bash scripts/android.sh
+      - name: Sign when signing secrets are configured
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.DBD_KEYSTORE_BASE64 }}
+          DBD_STORE_PASS: ${{ secrets.DBD_STORE_PASS }}
+        run: |
+          if [[ -n "$KEYSTORE" && -n "$DBD_STORE_PASS" ]]; then
+            umask 077
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.p12"
+            DBD_KEYSTORE="$RUNNER_TEMP/key.p12" bash scripts/sign.sh
+            rm -f "$RUNNER_TEMP/key.p12" out/*unsigned.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DraBornDubai-Android
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14
